@@ -296,12 +296,12 @@ export class ApartmentWorld {
   }
 
   _buildLighting() {
-    // Deep cold blue-charcoal ambient shadow fill (high cinematic contrast!)
-    const ambient = new THREE.AmbientLight(0x1b2434, 0.44);
+    // Balanced moody ambient light so decaying wallpaper, doors & props stay clearly legible
+    const ambient = new THREE.AmbientLight(0x2b364a, 0.92);
     this.scene.add(ambient);
 
-    // Subtle hemisphere bounce so ceiling & floor have realistic moody separation
-    const hemi = new THREE.HemisphereLight(0x283548, 0x16110e, 0.35);
+    // Hemisphere bounce so ceiling & floor have realistic moody separation
+    const hemi = new THREE.HemisphereLight(0x455873, 0x2a221c, 0.72);
     this.scene.add(hemi);
 
     const fixtureMetal = new THREE.MeshStandardMaterial({ color: 0x26282a, roughness: 0.5, metalness: 0.8 });
@@ -344,21 +344,23 @@ export class ApartmentWorld {
       new THREE.MeshBasicMaterial({ color: 0xffb870 })
     );
     bulbMesh.position.y = -0.74;
-    const livLight = new THREE.PointLight(0xff9f52, 2.2, 10.5, 1.65);
+    const livLight = new THREE.PointLight(0xffad66, 3.6, 13.5, 1.45);
     livLight.position.y = -0.82;
     pendantGroup.add(cord, shade, bulbMesh, livLight);
     this.scene.add(pendantGroup);
     this.pendantLamp = pendantGroup;
-    this.flickerLights.push({ light: livLight, bulb: bulbMesh, baseIntensity: 2.2, flickerRate: 0.14, phase: 1.2 });
+    this.flickerLights.push({ light: livLight, bulb: bulbMesh, baseIntensity: 3.6, flickerRate: 0.12, phase: 1.2 });
 
     // Exterior corridor sickly green-yellow flickering fluorescent (iconic Evil Dead Rise peephole light!)
-    addFluorescentFixture(0, 3.04, -5.5, 0xc4ffd2, 3.6, 12.5, 0.52, 0);
+    addFluorescentFixture(0, 3.04, -5.5, 0xc8ffd6, 4.6, 14.5, 0.42, 0);
+    // Kitchen dim sickly overhead fluorescent so Breaker Panel & counter are readable
+    addFluorescentFixture(-2.2, 3.04, 5.8, 0xffe4b8, 2.8, 10.5, 0.24, 0);
     // Interior narrow hallway ominous warm-amber tube
-    addFluorescentFixture(2.2, 3.04, 7.2, 0xff6b42, 2.0, 10, 0.36, Math.PI / 2);
+    addFluorescentFixture(2.2, 3.04, 7.2, 0xff8058, 3.2, 12.0, 0.3, Math.PI / 2);
     // Bathroom cold clinical tube
-    addFluorescentFixture(-1.8, 3.04, 9.6, 0x9ce2ff, 2.5, 8.5, 0.44, 0);
+    addFluorescentFixture(-1.8, 3.04, 9.6, 0xa8e8ff, 3.6, 10.5, 0.36, 0);
     // Bedroom dim moonlight/bedside fixture
-    addFluorescentFixture(1.5, 3.04, 13.5, 0x8ea0d8, 1.6, 9, 0.2, 0);
+    addFluorescentFixture(1.5, 3.04, 13.5, 0xa6b8f0, 2.8, 11.5, 0.18, 0);
 
     // Emergency crimson strobes
     const em1 = new THREE.PointLight(0xff141c, 0, 13, 1.5);

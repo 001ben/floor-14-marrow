@@ -20,17 +20,17 @@ export class GameEngine {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.28;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x030306);
-    this.scene.fog = new THREE.FogExp2(0x040508, 0.13);
+    this.scene.background = new THREE.Color(0x06080d);
+    this.scene.fog = new THREE.FogExp2(0x070a10, 0.072);
 
     this.camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.08, 45);
     this.scene.add(this.camera);
 
     // Handheld Flashlight + Realistic 3D Viewmodel & Subtle Light Cone attached to camera
-    this.flashlight = new THREE.SpotLight(0xfff0d4, 6.2, 18, Math.PI * 0.23, 0.62, 1.45);
+    this.flashlight = new THREE.SpotLight(0xfff3dc, 8.8, 24, Math.PI * 0.29, 0.68, 1.25);
     this.flashlight.position.set(0.22, -0.18, -0.1);
     this.flashlight.castShadow = true;
     this.flashlight.shadow.mapSize.set(1024, 1024);
@@ -75,11 +75,12 @@ export class GameEngine {
     this.camera.add(this.flashlightModel);
 
     // Subtle close-range personal fill light so player never feels totally blind
-    this.playerGlow = new THREE.PointLight(0x6b7b99, 0.52, 4.2);
+    this.playerGlow = new THREE.PointLight(0x889ab8, 0.98, 6.4);
     this.camera.add(this.playerGlow);
 
     // WebGL Cinema Post-Processing Pipeline (Bloom + Horror Filmic Shader)
     this.postFX = new PostFX(this.renderer, this.scene, this.camera);
+    this.brightness = 1.35;
 
     // World, Entity, ScareDirector, Narrative
     this.world = new ApartmentWorld(this.scene);
@@ -196,6 +197,10 @@ export class GameEngine {
         if (this.activeInteractable && !this.inDontMove) {
           this.narrative.handleInteract(this.activeInteractable.id);
         }
+      } else if (e.code === 'BracketRight' || e.code === 'Equal') {
+        this.setBrightness(this.brightness + 0.1, true);
+      } else if (e.code === 'BracketLeft' || e.code === 'Minus') {
+        this.setBrightness(this.brightness - 0.1, true);
       } else if (e.code === 'KeyP') {
         this.pauseGame();
       }
@@ -530,6 +535,22 @@ export class GameEngine {
   }
 
   // ==================== HELPERS ====================
+  setBrightness(val, showToast = false) {
+    const clamped = Math.max(0.8, Math.min(2.2, Math.round(val * 20) / 20));
+    this.brightness = clamped;
+    this.postFX.setBrightness(clamped);
+    this.renderer.toneMappingExposure = 0.98 + clamped * 0.24;
+    try {
+      localStorage.setItem('floor14_brightness', String(clamped));
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent('floor14:brightness', { detail: clamped }));
+    if (showToast) {
+      this.hud.showSubtitle('DISPLAY', `Brightness: ${Math.round(clamped * 100)}%  (Use [ and ] or Pause menu to adjust)`, 1.8);
+    }
+  }
+
   addCameraShake(amount) {
     this.shakeAmount = Math.min(1.4, this.shakeAmount + amount);
   }
@@ -663,10 +684,10 @@ export class GameEngine {
     }
 
     if (this.flashlightOn && !this.inPeephole) {
-      this.battery = Math.max(8, this.battery - dt * 0.62);
+      this.battery = Math.max(12, this.battery - dt * 0.52);
       const lowFlicker = this.battery < 22 || this.tension > 0.72;
-      const blink = lowFlicker && Math.random() < dt * 7 ? 0.12 : 1.0;
-      this.flashlight.intensity = 6.2 * blink * (0.58 + (this.battery / 100) * 0.42);
+      const blink = lowFlicker && Math.random() < dt * 7 ? 0.18 : 1.0;
+      this.flashlight.intensity = 8.8 * blink * (0.64 + (this.battery / 100) * 0.36);
       if (this.beamCone) this.beamCone.visible = blink > 0.3;
     } else {
       this.flashlight.intensity = 0;

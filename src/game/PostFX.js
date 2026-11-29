@@ -20,9 +20,10 @@ const HorrorPostShader = {
     uAberration: { value: 0.0018 },
     uGlitch: { value: 0.0 },
     uGrain: { value: 0.065 },
-    uVignette: { value: 0.58 },
+    uVignette: { value: 0.36 },
     uBloodPulse: { value: 0.0 },
-    uExposureBoost: { value: 1.0 }
+    uExposureBoost: { value: 1.25 },
+    uBrightness: { value: 1.35 }
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -41,6 +42,7 @@ const HorrorPostShader = {
     uniform float uVignette;
     uniform float uBloodPulse;
     uniform float uExposureBoost;
+    uniform float uBrightness;
     varying vec2 vUv;
 
     float rand(vec2 co) {
@@ -80,28 +82,30 @@ const HorrorPostShader = {
       float r = texture2D(tDiffuse, uv + caOffset).r;
       float g = texture2D(tDiffuse, uv).g;
       float b = texture2D(tDiffuse, uv - caOffset).b;
-      vec3 color = vec3(r, g, b) * uExposureBoost;
+      vec3 color = vec3(r, g, b) * uExposureBoost * uBrightness;
 
       // Bleach-bypass cinematic horror grading (Evil Dead Rise / Until Dawn palette)
       float luma = dot(color, vec3(0.299, 0.587, 0.114));
       vec3 desat = vec3(luma);
-      color = mix(color, desat, 0.28);
+      color = mix(color, desat, 0.22);
 
-      // Cold shadow tint (deep blue-slate blacks) + slightly sickly warm highlights
-      vec3 shadowTint = vec3(0.02, 0.035, 0.055);
-      color = mix(color + shadowTint * (1.0 - smoothstep(0.0, 0.32, luma)), color, 0.65);
+      // Cold shadow tint (deep blue-slate blacks) + gentle shadow lift controlled by brightness
+      vec3 shadowTint = vec3(0.025, 0.038, 0.058);
+      color = mix(color + shadowTint * (1.0 - smoothstep(0.0, 0.36, luma)), color, 0.65);
 
       // Filmic contrast S-curve
       color = clamp((color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14), 0.0, 1.0);
-      color = pow(color, vec3(1.06));
+      // Gamma shadow lift scales smoothly with user brightness so dark rooms stay readable!
+      float gammaExp = clamp(1.0 / (0.82 + uBrightness * 0.24), 0.68, 1.05);
+      color = pow(color, vec3(gammaExp));
 
       // Animated 35mm cinema grain (stronger in shadows like real low-light film)
-      float grain = (rand(uv * vec2(800.0, 450.0) + fract(uTime * 19.3)) - 0.5) * uGrain * (1.35 - luma * 0.6);
+      float grain = (rand(uv * vec2(800.0, 450.0) + fract(uTime * 19.3)) - 0.5) * uGrain * (1.25 - luma * 0.5);
       color += grain;
 
-      // Vignette + heartbeat blood pulse
-      float vig = smoothstep(0.92, 0.25, dist * (1.1 + uVignette * 0.55));
-      color *= mix(0.18, 1.0, vig);
+      // Softer vignette + heartbeat blood pulse
+      float vig = smoothstep(1.02, 0.32, dist * (1.05 + uVignette * 0.45));
+      color *= mix(0.42, 1.0, vig);
 
       if (uBloodPulse > 0.01) {
         float edgeMask = smoothstep(0.32, 0.85, dist);
@@ -135,6 +139,12 @@ export class PostFX {
     this.composer.addPass(this.horrorPass);
 
     this.glitchAmount = 0;
+    this.brightness = 1.35;
+  }
+
+  setBrightness(val) {
+    this.brightness = Math.max(0.7, Math.min(2.4, val));
+    this.horrorPass.uniforms.uBrightness.value = this.brightness;
   }
 
   resize(width, height) {
@@ -169,8 +179,9 @@ export class PostFX {
     // Heartbeat crimson edge pulse
     const pulse = (0.5 + 0.5 * Math.sin(elapsed * (3.5 + tension * 6))) * (lowSanity * 0.75 + (scareActive ? 0.9 : 0));
     u.uBloodPulse.value = Math.min(1, pulse);
-    u.uGrain.value = 0.055 + tension * 0.04 + (scareActive ? 0.09 : 0);
-    u.uExposureBoost.value = scareActive ? 1.25 : 1.08;
+    u.uGrain.value = 0.05 + tension * 0.035 + (scareActive ? 0.09 : 0);
+    u.uExposureBoost.value = scareActive ? 1.32 : 1.18;
+    u.uBrightness.value = this.brightness;
   }
 
   render() {

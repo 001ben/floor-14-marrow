@@ -31,3 +31,7 @@
 
 5. **Spatial Concrete-Hallway Reverb Audio (`src/audio/HorrorAudio.js`)**:
    - Synthesized ConvolverNode dark concrete corridor reverb, dramatic pre-scare silence drop, heavier sub-bass impacts, metallic elevator cable groans, and eerie layered whispers.
+
+## v2.1 Brightness & Visibility Polish
+- Raise baseline ambient/hemisphere/fixture lighting, add dedicated Kitchen overhead fixture, reduce fog density (`0.13 -> 0.075`), widen/brighten flashlight cone, and remove double-vignette darkening.
+- Add real-time Brightness/Gamma controls in `PostFX.js` exposed via Title Screen slider, Pause Menu slider, live `[` / `]` hotkeys, and `localStorage` persistence.
