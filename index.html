@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FLOOR 14: MARROW — Survival Horror</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@300;400;600;700&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="game-root">
+      <!-- 3D WebGL Viewport -->
+      <canvas id="webgl-canvas"></canvas>
+
+      <!-- Photorealistic Full-Screen Jump Scare Compositor (preloaded for 0ms impact!) -->
+      <div id="jumpscare-stage" class="hidden">
+        <img id="jumpscare-img-scream" src="./assets/scare_face_scream.jpg" alt="" />
+        <img id="jumpscare-img-grin" src="./assets/scare_face_grin.jpg" alt="" />
+      </div>
+
+      <!-- Post-Processing Atmospheric Overlays -->
+      <div id="fx-grain"></div>
+      <div id="fx-vignette"></div>
+      <div id="fx-blood"></div>
+      <div id="fx-glitch"></div>
+      <div id="fx-flash"></div>
+      <div id="fx-peephole-mask" class="hidden">
+        <div class="peephole-ring"></div>
+        <div class="peephole-label">DOOR 14B — PEEPHOLE VIEW</div>
+        <div class="peephole-hint">[E] OR [ESC] STEP BACK</div>
+      </div>
+
+      <!-- Premonition / Flash Frame Overlay -->
+      <div id="premonition-overlay" class="hidden">
+        <div class="premonition-inner">
+          <div class="premonition-tag">TOTEM PREMONITION</div>
+          <img id="premonition-photo" src="./assets/totem_elevator.jpg" alt="Totem vision" />
+          <div id="premonition-visual"></div>
+          <div id="premonition-caption"></div>
+        </div>
+      </div>
+
+      <!-- Subtitles & Narrative Voice Lines -->
+      <div id="subtitle-box" class="hidden">
+        <span id="subtitle-speaker"></span>
+        <span id="subtitle-text"></span>
+      </div>
+
+      <!-- Minimalist Diegetic HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top-left">
+          <div class="hud-act" id="hud-act-label">ACT I — BLACKWOOD TOWERS, 14B</div>
+          <div class="hud-objective" id="hud-objective">Investigate the knocking at Front Door 14B</div>
+          <div class="hud-sub-progress" id="hud-progress">Fuses: 0/3 &nbsp;|&nbsp; Polaroids: 0/3</div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="bpm-box" id="bpm-box">
+            <span class="bpm-dot"></span>
+            <span id="bpm-value">74</span>
+            <span class="bpm-unit">BPM</span>
+          </div>
+          <div class="status-bars">
+            <div class="bar-row">
+              <span class="bar-label">SANITY</span>
+              <div class="bar-track"><div id="bar-sanity" class="bar-fill sanity-fill"></div></div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">FLASHLIGHT</span>
+              <div class="bar-track"><div id="bar-battery" class="bar-fill battery-fill"></div></div>
+            </div>
+          </div>
+          <div class="survivor-tags">
+            <span id="tag-marcus" class="survivor-pill alive">MARCUS: ALIVE</span>
+            <span id="tag-elena" class="survivor-pill unknown">ELENA: MISSING</span>
+          </div>
+        </div>
+
+        <!-- Butterfly Effect Toast -->
+        <div id="butterfly-toast" class="hidden">
+          <div class="butterfly-icon">❖</div>
+          <div class="butterfly-copy">
+            <div class="butterfly-title">BUTTERFLY EFFECT UPDATED</div>
+            <div id="butterfly-desc">Your choice has altered the night.</div>
+          </div>
+        </div>
+
+        <!-- Center Crosshair & Interaction Prompt -->
+        <div id="crosshair"></div>
+        <div id="interact-prompt" class="hidden">
+          <span class="prompt-key" id="interact-key">E</span>
+          <span class="prompt-label" id="interact-label">INSPECT</span>
+        </div>
+
+        <!-- Bottom Controls Hint -->
+        <div class="hud-bottom-controls">
+          <span>[WASD] Move</span>
+          <span>[Mouse] Look</span>
+          <span>[Shift] Sprint</span>
+          <span>[F] Flashlight</span>
+          <span>[E] Interact</span>
+          <span>[P] Pause</span>
+        </div>
+      </div>
+
+      <!-- UNTIL DAWN: DON'T MOVE! Overlay -->
+      <div id="dont-move-overlay" class="hidden">
+        <div class="dm-header">DON'T MOVE!</div>
+        <div class="dm-subtitle">Keep your mouse completely still — it is listening.</div>
+        <div class="dm-ring-container">
+          <svg viewBox="0 0 220 220" class="dm-svg">
+            <circle cx="110" cy="110" r="88" class="dm-track" />
+            <circle cx="110" cy="110" r="88" id="dm-progress-ring" class="dm-progress" />
+            <circle cx="110" cy="110" r="46" id="dm-safe-zone" class="dm-safe-zone" />
+          </svg>
+          <div id="dm-cursor-dot" class="dm-cursor-dot"></div>
+        </div>
+        <div id="dm-stability-text" class="dm-stability">HOLD STILL...</div>
+      </div>
+
+      <!-- UNTIL DAWN: Quick-Time Event (QTE) Overlay -->
+      <div id="qte-overlay" class="hidden">
+        <div class="qte-card">
+          <div id="qte-action-label" class="qte-action">SLAM THE DOOR!</div>
+          <div class="qte-key-ring">
+            <svg viewBox="0 0 120 120" class="qte-svg">
+              <circle cx="60" cy="60" r="52" class="qte-track" />
+              <circle cx="60" cy="60" r="52" id="qte-timer-ring" class="qte-ring" />
+            </svg>
+            <div id="qte-key-display" class="qte-key">SPACE</div>
+          </div>
+          <div id="qte-subhint" class="qte-subhint">PRESS NOW!</div>
+        </div>
+      </div>
+
+      <!-- UNTIL DAWN: Timed Branching Choice Overlay -->
+      <div id="choice-overlay" class="hidden">
+        <div class="choice-backdrop"></div>
+        <div class="choice-container">
+          <div class="choice-butterfly-badge">❖ DECISIVE MOMENT</div>
+          <div id="choice-prompt" class="choice-prompt">Something is banging on Door 14B in Elena's voice.</div>
+          <div class="choice-timer-track">
+            <div id="choice-timer-bar" class="choice-timer-bar"></div>
+          </div>
+          <div id="choice-buttons" class="choice-buttons"></div>
+        </div>
+      </div>
+
+      <!-- Document / Clue Inspection Modal -->
+      <div id="clue-modal" class="hidden">
+        <div class="clue-paper">
+          <div id="clue-tag" class="clue-tag">EVIDENCE FOUND</div>
+          <h2 id="clue-title">Polaroid #1</h2>
+          <p id="clue-body"></p>
+          <button id="clue-close-btn" class="btn-horror-secondary">[E] OR CLICK TO CONTINUE</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="hidden">
+        <div class="pause-card">
+          <h2>PAUSED</h2>
+          <p class="pause-note">Blackwood Towers — Floor 14 waits in the dark.</p>
+          <div class="pause-settings">
+            <label class="setting-row">
+              <span>Master Volume</span>
+              <input type="range" id="pause-volume" min="0" max="1" step="0.05" value="0.85" />
+            </label>
+            <label class="setting-row">
+              <span>Mouse Sensitivity</span>
+              <input type="range" id="pause-sens" min="0.4" max="2.5" step="0.1" value="1.0" />
+            </label>
+          </div>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn-horror-primary">RESUME NIGHTMARE</button>
+            <button id="btn-trigger-scare" class="btn-horror-secondary">TEST JUMPSCARE</button>
+            <button id="btn-restart-pause" class="btn-horror-secondary">RESTART</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Screen -->
+      <div id="title-screen">
+        <div class="title-bg-blood"></div>
+        <img class="title-bg-entity" src="./assets/entity_standing.jpg" alt="" />
+        <div class="title-content">
+          <div class="title-eyebrow">BLACKWOOD TOWERS • APARTMENT 14B • 02:14 AM</div>
+          <h1 class="game-title">
+            <span class="title-floor">FLOOR 14</span>
+            <span class="title-marrow">MARROW</span>
+          </h1>
+          <p class="title-tagline">
+            The stairwell collapsed. The power is dying. Something wearing your sister's smile is scratching at the door.
+          </p>
+
+          <div class="warning-box">
+            <div class="warning-title">⚠ CONTENT & AUDIO WARNING</div>
+            <p>
+              Contains intense jump scares, flashing strobe lights, sudden loud audio stingers, and claustrophobic horror.
+              <strong>Headphones strongly recommended.</strong>
+            </p>
+          </div>
+
+          <div class="title-options">
+            <div class="option-group">
+              <span class="option-label">SCARE INTENSITY</span>
+              <div class="segmented" id="intensity-select">
+                <button data-intensity="relentless" class="seg-btn active">RELENTLESS</button>
+                <button data-intensity="psychological" class="seg-btn">PSYCHOLOGICAL</button>
+              </div>
+            </div>
+            <div class="option-group">
+              <span class="option-label">JUMPSCARE AUDIO</span>
+              <div class="segmented" id="audio-mode-select">
+                <button data-mode="full" class="seg-btn active">FULL TERROR</button>
+                <button data-mode="capped" class="seg-btn">BALANCED CAP</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-start-game" class="btn-horror-primary start-pulse">ENTER APARTMENT 14B</button>
+
+          <div class="title-features">
+            <span>❖ Butterfly Effect Choices</span>
+            <span>❖ DON'T MOVE! Survival</span>
+            <span>❖ Peephole Horror</span>
+            <span>❖ 10+ Dynamic Jump Scares</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ending Screen -->
+      <div id="ending-screen" class="hidden">
+        <div class="ending-card">
+          <div id="ending-badge" class="ending-badge">ENDING 1 OF 4</div>
+          <h1 id="ending-title" class="ending-title">DAWN BREAKS</h1>
+          <p id="ending-narrative" class="ending-narrative"></p>
+
+          <div class="ending-stats" id="ending-stats"></div>
+          <div class="ending-choices-log">
+            <h3>❖ YOUR BUTTERFLY EFFECT</h3>
+            <ul id="ending-choices-list"></ul>
+          </div>
+
+          <button id="btn-play-again" class="btn-horror-primary">SURVIVE AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
