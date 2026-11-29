@@ -54,15 +54,14 @@ document.getElementById('btn-restart-pause').addEventListener('click', () => {
 
 document.getElementById('btn-trigger-scare').addEventListener('click', () => {
   engine.resumeGame();
+  engine.audio.triggerVacuumSilence(0.5);
   setTimeout(() => {
     engine.scares.fireFullJumpScare({
       variant: 'shriek',
-      duration: 0.95,
-      sanityDamage: 0,
-      speaker: 'THE VESSEL',
-      subtitle: '"DID I SCARE YOU?"'
+      duration: 0.88,
+      sanityDamage: 0
     });
-  }, 220);
+  }, 420);
 });
 
 document.getElementById('pause-volume').addEventListener('input', (e) => {

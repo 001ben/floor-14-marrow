@@ -35,3 +35,8 @@
 ## v2.1 Brightness & Visibility Polish
 - Raise baseline ambient/hemisphere/fixture lighting, add dedicated Kitchen overhead fixture, reduce fog density (`0.13 -> 0.075`), widen/brighten flashlight cone, and remove double-vignette darkening.
 - Add real-time Brightness/Gamma controls in `PostFX.js` exposed via Title Screen slider, Pause Menu slider, live `[` / `]` hotkeys, and `localStorage` persistence.
+
+## v2.2 Scare Design & Organic Audio Overhaul
+- **Remove "Gunshot" Audio Artifacts**: Eliminate 0ms white-noise cracks, rapid percussive knocks, and harsh FM buzzers. Rebuild around hollow wooden door thuds, doorknob rattling, swelling storm thunder, bowed waterphone screeches, close-mic raspy breathing, overhead dragging footsteps, pre-scare dead-silence vacuum drops, and vocal-tract shrieks/snarls.
+- **4-Tier Pacing Director (No Timer Spam)**: Replace repetitive full-screen PNG slaps with distinct spatial scares (Peephole blink-advance right to the lens, silent Corner-Peeker slide-away, Bathroom Mirror vanish-when-you-turn, overhead footsteps + abrupt vinyl cutoff, motionless behind-you stare). Reserve full-screen lunges strictly for earned climaxes (failed QTEs, failed DON'T MOVE!, Bedroom Closet burst).
+- **Strip Campy Monster Subtitles**: Keep jump scares raw and wordless for genuine dread.

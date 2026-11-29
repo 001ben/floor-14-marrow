@@ -39,11 +39,11 @@ export class NarrativeSystem {
     hud.setSurvivorStatus('marcus', 'alive');
     hud.setSurvivorStatus('elena', 'unknown');
 
-    // Start creepy cursed vinyl softly + heavy knocking on Door 14B!
+    // Start creepy cursed vinyl softly + deliberate hollow knocking on Door 14B
     audio.setVinylPlaying(true);
     setTimeout(() => {
       if (this.engine.state !== 'playing') return;
-      audio.playDoorKnock(1.1, 4);
+      audio.playDoorKnock(1.0, 3);
       hud.showSubtitle('ELENA?', '"Please... open Door 14B... the stairwell collapsed, something is in the hall..."', 4.5);
     }, 1100);
   }
@@ -138,10 +138,8 @@ export class NarrativeSystem {
             onFail: () => {
               scares.fireFullJumpScare({
                 variant: 'roar',
-                duration: 0.95,
-                sanityDamage: 18,
-                speaker: 'THE VESSEL',
-                subtitle: '"YOU CAN\'T RUN FOREVER!"'
+                duration: 0.88,
+                sanityDamage: 18
               });
             }
           });
@@ -266,10 +264,8 @@ export class NarrativeSystem {
         onFail: () => {
           scares.fireFullJumpScare({
             variant: 'shriek',
-            duration: 1.0,
-            sanityDamage: 24,
-            speaker: 'THE VESSEL',
-            subtitle: '"YOU AREN\'T LEAVING FLOOR 14!"'
+            duration: 0.9,
+            sanityDamage: 24
           });
         }
       });
@@ -287,9 +283,7 @@ export class NarrativeSystem {
         scares.fireFullJumpScare({
           variant: 'roar',
           duration: 0.85,
-          sanityDamage: 0,
-          speaker: 'THE VESSEL',
-          subtitle: '"GOING DOWN..."'
+          sanityDamage: 0
         });
         setTimeout(() => {
           this._finishGame(this.marcusAlive ? 'dawn_breaks' : 'the_vessel');
@@ -324,25 +318,20 @@ export class NarrativeSystem {
           this.choicesLog.push('Smashed the Cursed Vinyl Record — enraged the Vessel in the dark.');
           hud.showButterflyToast('You shattered the Marrow record. It is furious.');
 
-          // Immediate blackout + DON'T MOVE! survival test
+          // Immediate vacuum silence + blackout -> DON'T MOVE! survival test (no cheap auto-slap!)
+          audio.triggerVacuumSilence(1.4);
           world.setBlackout(true);
-          scares.fireFullJumpScare({
-            variant: 'roar',
-            duration: 0.85,
-            sanityDamage: 8,
-            speaker: 'THE VESSEL',
-            subtitle: '"YOU BROKE MY SONG!!"'
-          });
+          audio.playWaterphone(0);
           setTimeout(() => {
             world.setBlackout(false);
             if (this.engine.state === 'playing') {
               this.engine.startDontMoveSequence({
                 duration: 4.8,
-                reason: 'IT IS IN THE LIVING ROOM WITH YOU — DON\'T MOVE!',
+                reason: "THE LIGHTS DIED — IT'S IN THE ROOM WITH YOU. DON'T MOVE!",
                 onComplete: () => this._enterActTwo()
               });
             }
-          }, 1100);
+          }, 1150);
         } else {
           this.listenedToRitual = true;
           this.engine.damageSanity(14);
@@ -502,10 +491,8 @@ export class NarrativeSystem {
       onFail: () => {
         scares.fireFullJumpScare({
           variant: 'roar',
-          duration: 1.0,
-          sanityDamage: 30,
-          speaker: 'THE VESSEL',
-          subtitle: '"YOUR VOICE IS MINE NOW!"'
+          duration: 0.92,
+          sanityDamage: 30
         });
       }
     });

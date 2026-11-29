@@ -441,10 +441,8 @@ export class GameEngine {
 
       this.scares.fireFullJumpScare({
         variant: 'shriek',
-        duration: 1.0,
-        sanityDamage: 20,
-        speaker: 'THE VESSEL',
-        subtitle: '"I HEARD YOU BREATHE!!"'
+        duration: 0.9,
+        sanityDamage: 20
       });
       if (cb) setTimeout(cb, 1100);
       return;
